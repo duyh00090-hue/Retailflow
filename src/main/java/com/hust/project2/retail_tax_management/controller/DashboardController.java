@@ -38,9 +38,7 @@ public class DashboardController {
 
         var invoices = invoiceService.getAllInvoices();
 
-        // ==========================
-        // Lọc theo ngày
-        // ==========================
+   
 
         if (fromDate != null && !fromDate.isEmpty()
                 && toDate != null && !toDate.isEmpty()) {
@@ -55,9 +53,7 @@ public class DashboardController {
                     .collect(Collectors.toList());
         }
 
-        // ==========================
-        // Tổng quan
-        // ==========================
+      
 
         long productCount = products.size();
 
@@ -73,9 +69,7 @@ public class DashboardController {
         double tax = revenue * 0.015;
         
 
-        // =======================
-        // Giá vốn hàng đã bán
-        // =======================
+   
 
         double importCost = 0;
 
@@ -103,15 +97,9 @@ public class DashboardController {
             }
         }
 
-        // =======================
-        // Doanh thu sau thuế
-        // =======================
+    
 
         double revenueAfterTax = revenue - tax;
-
-        // =======================
-        // Lợi nhuận
-        // =======================
 
         double profit = revenue - tax - importCost;
 
@@ -124,10 +112,6 @@ public class DashboardController {
 
         model.addAttribute("profit", profit);
 
-        // ==========================
-        // Danh sách sắp hết hàng
-        // ==========================
-
         List<Product> lowStockProducts = products.stream()
                 .filter(p -> p.getQuantity() <= 10)
                 .collect(Collectors.toList());
@@ -135,10 +119,6 @@ public class DashboardController {
         model.addAttribute("lowStockProducts", lowStockProducts);
 
         model.addAttribute("lowStockCount", lowStockProducts.size());
-
-        // ==========================
-        // Doanh thu theo tháng
-        // ==========================
 
         Map<String, Double> monthlyRevenue = new LinkedHashMap<>();
 
@@ -163,10 +143,6 @@ public class DashboardController {
         });
 
         model.addAttribute("monthlyRevenue", monthlyRevenue);
-
-        // ==========================
-        // Top sản phẩm bán chạy
-        // ==========================
 
         Map<String, Integer> bestProducts = new LinkedHashMap<>();
 
