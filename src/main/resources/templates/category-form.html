@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+<meta charset="UTF-8">
+
+<title>Thêm danh mục</title>
+
+<style>
+
+body{
+    font-family: Arial;
+    margin:40px;
+}
+
+input{
+    width:300px;
+    padding:8px;
+    margin:10px 0;
+}
+
+button{
+    padding:10px 20px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h2>Thêm / Sửa danh mục</h2>
+
+<hr>
+
+<form th:action="@{/categories/save}"
+      th:object="${category}"
+      method="post">
+
+    <!-- QUAN TRỌNG -->
+    <input type="hidden" th:field="*{id}">
+
+    Tên danh mục
+
+    <br>
+
+    <input type="text"
+           th:field="*{name}"
+           required>
+
+    <br><br>
+
+    <button type="submit"
+        style="
+            background:#007bff;
+            color:white;
+            padding:10px 18px;
+            border:none;
+            border-radius:5px;
+            cursor:pointer;">
+    Lưu
+</button>
+
+</form>
+
+</body>
+
+</html>

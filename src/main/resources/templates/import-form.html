@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+<meta charset="UTF-8">
+
+<title>Phiếu nhập</title>
+
+<style>
+
+body{
+    font-family:Arial;
+    margin:40px;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:20px;
+}
+
+table,th,td{
+    border:1px solid #ccc;
+}
+
+th,td{
+    padding:10px;
+    text-align:center;
+}
+
+input,select{
+    padding:8px;
+}
+
+.info input{
+    width:350px;
+    margin-bottom:15px;
+}
+
+button{
+    padding:10px 20px;
+    border:none;
+    cursor:pointer;
+    border-radius:5px;
+}
+
+.save{
+    background:#007bff;
+    color:white;
+}
+
+.add{
+    background:#28a745;
+    color:white;
+}
+
+.remove{
+    background:#dc3545;
+    color:white;
+}
+
+.total{
+    font-size:22px;
+    font-weight:bold;
+    text-align:right;
+    margin-top:20px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>TẠO PHIẾU NHẬP</h1>
+
+<form
+th:action="@{/imports/save}"
+th:object="${receipt}"
+method="post">
+
+<div class="info">
+
+<label>Nhà cung cấp</label><br>
+
+<input
+type="text"
+th:field="*{supplierName}"
+required>
+
+<br>
+
+<label>Ngày nhập</label><br>
+
+<input
+type="date"
+th:field="*{importDate}"
+required>
+
+</div>
+
+<table id="detailTable">
+
+<tr>
+
+<th>Sản phẩm</th>
+
+<th>Số lượng</th>
+
+<th>Giá nhập</th>
+
+<th>Thành tiền</th>
+
+<th></th>
+
+</tr>
+
+<tr>
+
+<td>
+
+<select
+name="productId"
+required>
+
+<option
+th:each="p:${products}"
+th:value="${p.id}"
+th:text="${p.name}">
+</option>
+
+</select>
+
+</td>
+
+<td>
+
+<input
+type="number"
+name="quantity"
+value="1"
+min="1"
+onkeyup="calculate()"
+onchange="calculate()">
+
+</td>
+
+<td>
+
+<input
+type="number"
+step="0.01"
+name="importPrice"
+value="0"
+onkeyup="calculate()"
+onchange="calculate()">
+
+</td>
+
+<td class="amount">
+0
+</td>
+
+<td>
+
+<button
+type="button"
+class="remove"
+onclick="removeRow(this)">
+X
+</button>
+
+</td>
+
+</tr>
+
+</table>
+
+<br>
+
+<button
+type="button"
+class="add"
+onclick="addRow()">
+
++ Thêm sản phẩm
+
+</button>
+
+<div class="total">
+
+Tổng tiền:
+
+<span id="totalMoney">
+
+0
+
+</span>
+
+VNĐ
+
+</div>
+
+<br>
+
+<button
+type="submit"
+class="save">
+
+Lưu phiếu nhập
+
+</button>
+
+</form>
+
+<br>
+
+<a th:href="@{/imports}"
+   style="
+       background:#6c757d;
+       color:white;
+       padding:8px 16px;
+       text-decoration:none;
+       border-radius:5px;
+       display:inline-block;">
+    ← Quay lại
+</a>
+
+<script>
+
+function addRow(){
+
+let table=document.getElementById("detailTable");
+
+let row=table.rows[1].cloneNode(true);
+
+row.querySelector(".amount").innerHTML="0";
+
+row.querySelector("input[name='quantity']").value=1;
+
+row.querySelector("input[name='importPrice']").value=0;
+
+table.appendChild(row);
+
+calculate();
+
+}
+
+function removeRow(btn){
+
+let table=document.getElementById("detailTable");
+
+if(table.rows.length>2){
+
+btn.parentNode.parentNode.remove();
+
+calculate();
+
+}
+
+}
+
+function calculate(){
+
+let rows=document.querySelectorAll("#detailTable tr");
+
+let total=0;
+
+for(let i=1;i<rows.length;i++){
+
+let qty=Number(rows[i].querySelector("input[name='quantity']").value);
+
+let price=Number(rows[i].querySelector("input[name='importPrice']").value);
+
+let amount=qty*price;
+
+rows[i].querySelector(".amount").innerHTML=amount.toLocaleString();
+
+total+=amount;
+
+}
+
+document.getElementById("totalMoney").innerHTML=total.toLocaleString();
+
+}
+
+calculate();
+
+</script>
+
+</body>
+
+</html>

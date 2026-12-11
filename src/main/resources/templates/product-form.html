@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <title>Thêm / Sửa sản phẩm</title>
+
+    <style>
+
+        body{
+            font-family: Arial;
+            margin:40px;
+        }
+
+        input, textarea{
+            width:350px;
+            padding:8px;
+            margin-top:5px;
+            margin-bottom:15px;
+        }
+
+        textarea{
+            height:120px;
+        }
+
+        button{
+            padding:10px 20px;
+            cursor:pointer;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<h1 th:text="${product.id == null} ? 'Thêm sản phẩm' : 'Sửa sản phẩm'"></h1>
+
+<hr>
+
+<form th:action="@{/products/save}" th:object="${product}" method="post">
+
+    <!-- Quan trọng: giữ ID để Update -->
+    <input type="hidden" th:field="*{id}">
+
+    <label>Tên sản phẩm</label>
+    <br>
+    <input type="text" th:field="*{name}" required>
+
+    <br>
+    Danh mục
+
+<br>
+
+<select th:field="*{category.id}">
+    <option value="">-- Chọn danh mục --</option>
+    <option
+        th:each="c : ${categories}"
+        th:value="${c.id}"
+        th:text="${c.name}">
+    </option>
+</select>
+
+<br><br>
+
+   <label>Giá</label>
+<br>
+<input type="number" step="0.01" th:field="*{price}" required>
+
+<br>
+
+<label>Giá nhập</label>
+<br>
+<input type="number" step="0.01" th:field="*{importPrice}">
+
+<br>
+
+<label>Ngày nhập</label>
+<br>
+<input type="date" th:field="*{importDate}">
+
+<br>
+
+<label>Hạn sử dụng</label>
+<br>
+<input type="date" th:field="*{expiryDate}">
+
+<br>
+
+<label>Số lượng</label>
+<br>
+<input type="number" th:field="*{quantity}" required>
+
+    <br>
+
+    <label>Mô tả</label>
+    <br>
+    <textarea th:field="*{description}"></textarea>
+
+    <br>
+
+    
+    <button type="submit"
+        style="background:#007bff;
+               color:white;
+               padding:10px 18px;
+               border:none;
+               border-radius:5px;
+               cursor:pointer;
+               display:inline-block;">
+    Lưu sản phẩm
+</button>
+
+    &nbsp;
+
+    
+    <div style="margin:20px 0;">
+    <a th:href="@{/products}"
+       style="background:#28a745;
+              color:white;
+              padding:10px 18px;
+              text-decoration:none;
+              border-radius:5px;">
+        ← Quay lại
+    </a>
+</div>
+
+</form>
+
+</body>
+
+</html>

@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+<meta charset="UTF-8">
+
+<title>Chi tiết hóa đơn</title>
+
+<style>
+
+body{
+    font-family:Arial, sans-serif;
+    background:#f5f5f5;
+    margin:40px;
+}
+
+.invoice{
+    width:850px;
+    margin:auto;
+    background:white;
+    padding:30px;
+    border-radius:8px;
+    box-shadow:0 0 10px rgba(0,0,0,.15);
+}
+
+.header{
+    text-align:center;
+}
+
+.header h1{
+    margin:0;
+    color:#007bff;
+}
+
+.header p{
+    margin:5px;
+}
+
+hr{
+    margin:20px 0;
+}
+
+.info{
+    margin-bottom:20px;
+}
+
+.info p{
+    margin:8px 0;
+    font-size:16px;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+table,th,td{
+    border:1px solid #ccc;
+}
+
+th{
+    background:#007bff;
+    color:white;
+}
+
+th,td{
+    padding:10px;
+    text-align:center;
+}
+
+.total{
+    margin-top:20px;
+    text-align:right;
+    font-size:24px;
+    font-weight:bold;
+    color:red;
+}
+
+.footer{
+    margin-top:40px;
+    text-align:center;
+    font-style:italic;
+}
+
+.button-area{
+    margin-top:30px;
+    text-align:center;
+}
+
+button,a{
+
+    padding:10px 20px;
+    margin:0 10px;
+
+    border:none;
+    border-radius:5px;
+
+    cursor:pointer;
+
+    text-decoration:none;
+
+    font-size:15px;
+}
+
+.print-btn{
+
+    background:#28a745;
+    color:white;
+
+}
+
+.back-btn{
+
+    background:#007bff;
+    color:white;
+
+}
+
+
+.pay-box{
+    margin-top:30px;
+    padding:20px;
+    border:2px dashed #007bff;
+    border-radius:8px;
+    text-align:center;
+}
+.pay-box h3{ margin:0 0 15px 0; color:#007bff; }
+.pay-box table{ width:auto; margin:15px auto; text-align:left; }
+.pay-box td{ border:none; text-align:left; padding:4px 10px; }
+.pay-ok{ color:#28a745; font-size:22px; font-weight:bold; }
+.pay-wait{ color:#e67e00; font-weight:bold; }
+.pay-warn{ color:#dc3545; }
+@media print{ .pay-box{ border:none; } #pay-state{ display:none; } }
+
+@media print{
+
+    body{
+
+        background:white;
+        margin:0;
+
+    }
+
+    .invoice{
+
+        width:100%;
+        box-shadow:none;
+        border:none;
+
+    }
+
+    .button-area{
+
+        display:none;
+
+    }
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="invoice">
+
+<div class="header">
+
+<h1>CỬA HÀNG ABC STORE</h1>
+
+<p>Địa chỉ: Số 1 Đại Cồ Việt, Hai Bà Trưng, Hà Nội</p>
+
+<p>Hotline: 0123 456 789</p>
+
+<h2>HÓA ĐƠN BÁN HÀNG</h2>
+
+</div>
+
+<hr>
+
+<div class="info">
+
+<p>
+
+<b>Mã hóa đơn:</b>
+
+<span
+th:text="'HD' + ${invoice.id}">
+</span>
+
+</p>
+
+<p>
+
+<b>Ngày lập:</b>
+
+<span th:text="${invoice.invoiceDate}">
+</span>
+
+</p>
+
+</div>
+
+<table>
+
+<thead>
+
+<tr>
+
+<th>Sản phẩm</th>
+
+<th>Số lượng</th>
+
+<th>Đơn giá</th>
+
+<th>Thành tiền</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+<tr th:each="detail : ${invoice.details}">
+
+<td th:text="${detail.product.name}">
+</td>
+
+<td th:text="${detail.quantity}">
+</td>
+
+<td
+th:text="${#numbers.formatDecimal(detail.price,0,'COMMA',0,'POINT')} + ' VNĐ'">
+</td>
+
+<td
+th:text="${#numbers.formatDecimal(detail.subtotal,0,'COMMA',0,'POINT')} + ' VNĐ'">
+</td>
+
+</tr>
+
+</tbody>
+
+</table>
+
+<div class="total">
+
+Tổng thanh toán:
+
+<span
+th:text="${#numbers.formatDecimal(invoice.total,0,'COMMA',0,'POINT')}">
+</span>
+
+VNĐ
+
+</div>
+
+<div class="pay-box"
+     id="pay-box"
+     th:if="${invoice.status == 'Đã lập'}"
+     th:attr="data-id=${invoice.id},data-paid=${invoice.paid}">
+
+<h3>Thanh toán chuyển khoản (VietQR)</h3>
+
+<!-- Đã thanh toán đủ -->
+<div th:if="${invoice.paid}" class="pay-ok">
+    ✔ Đã thanh toán
+    <span th:text="${#numbers.formatDecimal(invoice.paidAmount,0,'COMMA',0,'POINT')} + ' VNĐ'"></span>
+    <span th:if="${invoice.paidAt != null}"
+          th:text="'lúc ' + ${#temporals.format(invoice.paidAt,'HH:mm dd/MM/yyyy')}"></span>
+</div>
+
+<!-- Chưa thanh toán đủ -->
+<div th:unless="${invoice.paid}">
+
+    <p th:if="${!pay.configured}" class="pay-warn">
+        Chưa cấu hình tài khoản ngân hàng (payment.bank-id, payment.account-no) trong application.properties.
+    </p>
+
+    <img th:if="${pay.configured}" th:src="${pay.qrUrl}" alt="VietQR" width="260">
+
+    <table th:if="${pay.configured}">
+        <tr><td><b>Ngân hàng</b></td><td th:text="${pay.bankId}"></td></tr>
+        <tr><td><b>Số tài khoản</b></td><td th:text="${pay.accountNo}"></td></tr>
+        <tr><td><b>Chủ tài khoản</b></td><td th:text="${pay.accountName}"></td></tr>
+        <tr><td><b>Số tiền cần thanh toán</b></td>
+            <td th:text="${#numbers.formatDecimal(pay.amountDue,0,'COMMA',0,'POINT')} + ' VNĐ'"></td></tr>
+        <tr><td><b>Nội dung chuyển khoản</b></td>
+            <td><b style="color:red" th:text="${pay.code}"></b> (giữ nguyên)</td></tr>
+    </table>
+
+    <p th:if="${invoice.paymentStatus == 'Thanh toán thiếu'}" class="pay-warn"
+       th:text="'Đã nhận ' + ${#numbers.formatDecimal(invoice.paidAmount,0,'COMMA',0,'POINT')} + ' VNĐ, còn thiếu số tiền ở trên.'"></p>
+
+    <p id="pay-state" class="pay-wait">⏳ Đang chờ thanh toán... (trang tự cập nhật)</p>
+</div>
+
+</div>
+
+<script>
+// Hỏi server mỗi 3 giây xem Casso đã báo thanh toán chưa; có rồi thì tải lại trang.
+(function(){
+    var box = document.getElementById('pay-box');
+    if(!box || box.dataset.paid === 'true') return;
+    var timer = setInterval(function(){
+        fetch('/invoices/' + box.dataset.id + '/payment-status')
+            .then(function(r){ return r.json(); })
+            .then(function(d){
+                if(d.paid){ clearInterval(timer); location.reload(); }
+            })
+            .catch(function(){});
+    }, 3000);
+})();
+</script>
+
+<div class="footer">
+
+<p>
+
+Cảm ơn Quý khách đã mua hàng!
+
+</p>
+
+<p>
+
+Hẹn gặp lại Quý khách.
+
+</p>
+
+</div>
+
+<div class="button-area">
+
+<button
+class="print-btn"
+onclick="window.print()">
+
+🖨 In hóa đơn
+
+</button>
+
+<a
+th:href="@{/invoices}"
+class="back-btn">
+
+← Quay lại
+
+</a>
+
+</div>
+
+</div>
+
+</body>
+
+</html>

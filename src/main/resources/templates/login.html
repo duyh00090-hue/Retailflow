@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+<meta charset="UTF-8">
+
+<title>Đăng nhập</title>
+
+<style>
+
+body{
+
+    margin:0;
+    font-family:Arial;
+    background:#f4f6f9;
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    height:100vh;
+
+}
+
+.login-box{
+
+    width:380px;
+
+    background:white;
+
+    padding:35px;
+
+    border-radius:10px;
+
+    box-shadow:0 5px 20px rgba(0,0,0,.2);
+
+}
+
+h2{
+
+    text-align:center;
+
+    margin-bottom:30px;
+
+    color:#007bff;
+
+}
+
+input{
+
+    width:100%;
+
+    padding:12px;
+
+    margin-bottom:18px;
+
+    border:1px solid #ccc;
+
+    border-radius:6px;
+
+    box-sizing:border-box;
+
+}
+
+button{
+
+    width:100%;
+
+    padding:12px;
+
+    background:#007bff;
+
+    color:white;
+
+    border:none;
+
+    border-radius:6px;
+
+    cursor:pointer;
+
+    font-size:16px;
+
+}
+
+button:hover{
+
+    background:#0056b3;
+
+}
+
+.error{
+
+    color:red;
+
+    text-align:center;
+
+    margin-bottom:15px;
+
+}
+
+.success{
+
+    color:green;
+
+    text-align:center;
+
+    margin-bottom:15px;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="login-box">
+
+<h2>ĐĂNG NHẬP HỆ THỐNG</h2>
+
+<div
+th:if="${param.error}"
+class="error">
+
+Sai tài khoản hoặc mật khẩu
+
+</div>
+
+<div
+th:if="${param.logout}"
+class="success">
+
+Đăng xuất thành công
+
+</div>
+
+<form
+th:action="@{/login}"
+method="post">
+
+<input
+type="text"
+name="username"
+placeholder="Tên đăng nhập"
+required>
+
+<input
+type="password"
+name="password"
+placeholder="Mật khẩu"
+required>
+
+<button type="submit">
+
+Đăng nhập
+
+</button>
+
+</form>
+
+</div>
+
+</body>
+
+</html>

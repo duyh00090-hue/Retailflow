@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+<meta charset="UTF-8">
+<title>Lịch sử thao tác</title>
+
+<style>
+
+body{
+    font-family:Arial;
+    margin:40px;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:20px;
+}
+
+table,th,td{
+    border:1px solid #ccc;
+}
+
+th,td{
+    padding:10px;
+    text-align:center;
+}
+
+input,select{
+    padding:8px;
+    margin-right:10px;
+}
+
+button{
+    padding:8px 15px;
+    cursor:pointer;
+}
+
+a{
+    text-decoration:none;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h2>Lịch sử thao tác người dùng</h2>
+
+<hr>
+
+<!-- Thanh nút -->
+<div style="margin:20px 0; display:flex; gap:10px;">
+
+    <a th:href="@{/dashboard}"
+       style="
+            background:#6c757d;
+            color:white;
+            padding:10px 18px;
+            text-decoration:none;
+            border-radius:5px;
+            display:inline-block;
+            font-size:16px;">
+        ← Quay lại
+    </a>
+
+</div>
+
+<!-- Khung tìm kiếm -->
+<div style="
+        background:#f8f9fa;
+        border:1px solid #ddd;
+        border-radius:8px;
+        padding:15px;
+        margin-bottom:20px;">
+
+    <form th:action="@{/audit}"
+          method="get"
+          style="display:flex; align-items:center; flex-wrap:wrap; gap:10px;">
+
+        <input
+                type="text"
+                name="username"
+                placeholder="Tên người thực hiện"
+                th:value="${username}"
+                style="
+                    padding:8px 12px;
+                    border:1px solid #ccc;
+                    border-radius:5px;">
+
+        <select name="action"
+                style="
+                    padding:8px 12px;
+                    border:1px solid #ccc;
+                    border-radius:5px;">
+
+            <option value="">Tất cả hành động</option>
+            <option value="THÊM" th:selected="${action=='THÊM'}">THÊM</option>
+            <option value="SỬA" th:selected="${action=='SỬA'}">SỬA</option>
+            <option value="XÓA" th:selected="${action=='XÓA'}">XÓA</option>
+            
+            <option value="HỦY HÓA ĐƠN" th:selected="${action=='HỦY HÓA ĐƠN'}">HỦY HÓA ĐƠN</option>
+
+        </select>
+
+        <span>Từ</span>
+
+        <input
+                type="date"
+                name="fromDate"
+                th:value="${fromDate}"
+                style="
+                    padding:8px;
+                    border:1px solid #ccc;
+                    border-radius:5px;">
+
+        <span>Đến</span>
+
+        <input
+                type="date"
+                name="toDate"
+                th:value="${toDate}"
+                style="
+                    padding:8px;
+                    border:1px solid #ccc;
+                    border-radius:5px;">
+
+        <button
+                type="submit"
+                style="
+                    background:#28a745;
+                    color:white;
+                    border:none;
+                    padding:9px 18px;
+                    border-radius:5px;
+                    cursor:pointer;
+                    font-size:15px;">
+            🔍 Tìm kiếm
+        </button>
+
+    </form>
+
+</div>
+
+<table>
+
+<tr>
+
+    <th>ID</th>
+
+    <th>Người thực hiện</th>
+
+    <th>Hành động</th>
+
+    <th>Mô tả</th>
+
+    <th>Thời gian</th>
+
+</tr>
+
+<tr th:each="log : ${logs}">
+
+    <td th:text="${log.id}"></td>
+
+    <td th:text="${log.username}"></td>
+
+    <td th:text="${log.action}"></td>
+
+    <td th:text="${log.description}"></td>
+
+    <td th:text="${#temporals.format(log.createdAt,'dd/MM/yyyy HH:mm:ss')}"></td>
+
+</tr>
+
+</table>
+
+<!-- ================= PHÂN TRANG ================= -->
+
+<div style="margin-top:25px;text-align:center;">
+
+    <a th:if="${currentPage>0}"
+       th:href="@{/audit(page=0,
+                        username=${username},
+                        action=${action},
+                        fromDate=${fromDate},
+                        toDate=${toDate})}">
+        ⏮ Đầu
+    </a>
+
+    &nbsp;&nbsp;
+
+    <a th:if="${currentPage>0}"
+       th:href="@{/audit(page=${currentPage-1},
+                        username=${username},
+                        action=${action},
+                        fromDate=${fromDate},
+                        toDate=${toDate})}">
+        ◀ Trước
+    </a>
+
+    &nbsp;&nbsp;
+
+    <span>
+
+        Trang
+
+        <b th:text="${currentPage+1}"></b>
+
+        /
+
+        <b th:text="${totalPages}"></b>
+
+    </span>
+
+    &nbsp;&nbsp;
+
+    <a th:if="${currentPage<totalPages-1}"
+       th:href="@{/audit(page=${currentPage+1},
+                        username=${username},
+                        action=${action},
+                        fromDate=${fromDate},
+                        toDate=${toDate})}">
+        Sau ▶
+    </a>
+
+    &nbsp;&nbsp;
+
+    <a th:if="${currentPage<totalPages-1}"
+       th:href="@{/audit(page=${totalPages-1},
+                        username=${username},
+                        action=${action},
+                        fromDate=${fromDate},
+                        toDate=${toDate})}">
+        Cuối ⏭
+    </a>
+
+</div>
+<div style="margin-top:20px;text-align:center">
+
+    <a th:if="${currentPage>0}"
+       th:href="@{/audit(
+            page=${currentPage-1},
+            username=${username},
+            action=${action},
+            fromDate=${fromDate},
+            toDate=${toDate})}">
+        ◀ Trước
+    </a>
+
+    <span th:text="${currentPage+1}"></span>
+    /
+    <span th:text="${totalPages}"></span>
+
+    <a th:if="${currentPage+1<totalPages}"
+       th:href="@{/audit(
+            page=${currentPage+1},
+            username=${username},
+            action=${action},
+            fromDate=${fromDate},
+            toDate=${toDate})}">
+        Sau ▶
+    </a>
+
+</div>
+
+</body>
+</html>

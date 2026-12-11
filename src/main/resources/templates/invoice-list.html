@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html
+xmlns:th="http://www.thymeleaf.org"
+xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+
+<meta charset="UTF-8">
+
+<title>Danh sách hóa đơn</title>
+
+<style>
+
+body{
+    font-family:Arial;
+    margin:40px;
+}
+
+
+table{
+
+    border-collapse:collapse;
+    width:900px;
+
+}
+
+
+table,th,td{
+
+    border:1px solid #ccc;
+
+}
+
+
+th,td{
+
+    padding:10px;
+    text-align:center;
+
+}
+
+
+button{
+
+    padding:8px 15px;
+
+}
+
+
+a{
+
+    text-decoration:none;
+
+}
+
+
+.btn-add{
+
+    background:#28a745;
+    color:white;
+    padding:10px 15px;
+    border-radius:5px;
+
+}
+
+
+.btn-view{
+
+    background:#007bff;
+    color:white;
+    padding:7px 12px;
+    border-radius:5px;
+
+}
+
+
+.btn-delete{
+
+    background:#dc3545;
+    color:white;
+    padding:7px 12px;
+    border-radius:5px;
+
+}
+
+
+</style>
+
+
+</head>
+
+
+<body>
+
+
+<h2>
+Danh sách hóa đơn
+</h2>
+
+<p th:if="${param.cancelError}" style="color:red;font-weight:bold">
+Không thể hủy: hóa đơn đã nhận thanh toán, cần hoàn tiền cho khách trước.
+</p>
+
+
+
+<div style="margin:20px 0; display:flex; align-items:center; gap:10px;">
+
+    <!-- Thêm hóa đơn -->
+    <a th:href="@{/invoices/new}"
+       style="
+            background:#007bff;
+            color:white;
+            padding:10px 18px;
+            text-decoration:none;
+            border-radius:5px;
+            display:inline-block;
+            font-size:16px;">
+        + Thêm hóa đơn
+    </a>
+
+
+    <!-- Quay lại -->
+    <a th:href="@{/dashboard}"
+       style="
+            background:#6c757d;
+            color:white;
+            padding:10px 18px;
+            text-decoration:none;
+            border-radius:5px;
+            display:inline-block;
+            font-size:16px;">
+        ← Quay lại
+    </a>
+
+
+    <!-- Xóa toàn bộ -->
+    <div sec:authorize="hasRole('ADMIN')">
+
+        <form th:action="@{/invoices/delete-all}"
+              method="post"
+              style="display:flex; gap:10px;">
+
+            <input type="password"
+                   name="password"
+                   placeholder="Mật khẩu Admin"
+                   required
+                   style="
+                    padding:10px;
+                    border:1px solid #ccc;
+                    border-radius:5px;
+                    font-size:14px;">
+
+            <button type="submit"
+                    onclick="return confirm('Xóa toàn bộ hóa đơn?')"
+                    style="
+                    background:#dc3545;
+                    color:white;
+                    padding:10px 18px;
+                    border:none;
+                    border-radius:5px;
+                    cursor:pointer;
+                    font-size:16px;
+                    font-weight:bold;">
+                Xóa toàn bộ hóa đơn
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+<br><br>
+
+
+
+<table>
+
+
+<thead>
+
+<tr>
+
+<th>
+ID
+</th>
+
+
+<th>
+Ngày lập
+</th>
+
+
+<th>
+Tổng tiền
+</th>
+
+<th>
+Trạng thái
+</th>
+
+<th>
+Thanh toán
+</th>
+
+<th>
+Thao tác
+</th>
+
+
+</tr>
+
+
+</thead>
+
+
+
+<tbody>
+
+
+<tr
+th:each="invoice : ${invoices}">
+
+
+<td
+th:text="${invoice.id}">
+</td>
+
+
+<td
+th:text="${invoice.invoiceDate}">
+</td>
+
+
+
+<td>
+
+
+<span
+th:text="${#numbers.formatDecimal(invoice.total,0,'COMMA',0,'POINT')}">
+
+</span>
+
+VNĐ
+
+
+</td>
+
+
+
+<td>
+
+    <span th:if="${invoice.status == 'Đã lập'}"
+          style="color:green;font-weight:bold"
+          th:text="${invoice.status}">
+    </span>
+
+
+    <span th:if="${invoice.status == 'Đã hủy'}"
+          style="color:red;font-weight:bold"
+          th:text="${invoice.status}">
+    </span>
+
+</td>
+
+<td>
+
+    <span th:if="${invoice.status == 'Đã hủy'}">-</span>
+
+    <span th:if="${invoice.status == 'Đã lập' and invoice.paymentStatus == 'Đã thanh toán'}"
+          style="color:green;font-weight:bold"
+          th:text="${invoice.paymentStatus}"></span>
+
+    <span th:if="${invoice.status == 'Đã lập' and invoice.paymentStatus == 'Thanh toán thiếu'}"
+          style="color:#e67e00;font-weight:bold"
+          th:text="${invoice.paymentStatus}"></span>
+
+    <span th:if="${invoice.status == 'Đã lập' and invoice.paymentStatus == 'Chưa thanh toán'}"
+          style="color:gray"
+          th:text="${invoice.paymentStatus}"></span>
+
+</td>
+
+<td>
+
+    <a class="btn-view"
+       th:href="@{/invoices/{id}(id=${invoice.id})}"
+       style="
+            background:#007bff;
+            color:white;
+            padding:8px 16px;
+            text-decoration:none;
+            border-radius:5px;
+            display:inline-block;
+            margin-right:10px;">
+        Xem
+    </a>
+
+
+    <div sec:authorize="hasRole('ADMIN')"
+         th:if="${invoice.status == 'Đã lập' and invoice.paidAmount == 0}"
+         style="display:inline-block;">
+
+        <form th:action="@{/invoices/cancel/{id}(id=${invoice.id})}"
+              method="post"
+              style="display:inline;">
+
+            <button type="submit"
+        onclick="return confirm('Hủy hóa đơn này?')"
+        style="
+            background:#dc3545;
+            color:white;
+            padding:10px 20px;
+            border:none;
+            border-radius:5px;
+            cursor:pointer;
+            font-size:16px;
+            font-weight:bold;">
+    Hủy
+</button>
+
+        </form>
+
+    </div>
+
+</td>
+
+
+
+
+</tr>
+
+
+</tbody>
+
+
+</table>
+
+
+</body>
+
+
+</html>

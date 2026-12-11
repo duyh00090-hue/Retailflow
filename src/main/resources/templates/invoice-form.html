@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+<meta charset="UTF-8">
+
+<title>Thêm hóa đơn</title>
+
+<style>
+
+body{
+    font-family:Arial;
+    margin:40px;
+}
+
+table{
+    border-collapse:collapse;
+    width:100%;
+}
+
+table,th,td{
+    border:1px solid #ccc;
+}
+
+th,td{
+    padding:10px;
+    text-align:center;
+}
+
+input,select{
+    width:100%;
+    padding:8px;
+    box-sizing:border-box;
+}
+
+button{
+    padding:10px 20px;
+    cursor:pointer;
+}
+
+.btn-add{
+    background:#28a745;
+    color:white;
+    border:none;
+    margin-top:15px;
+}
+
+.btn-delete{
+    background:#dc3545;
+    color:white;
+    border:none;
+}
+
+.btn-save{
+    background:#007bff;
+    color:white;
+    border:none;
+    margin-top:20px;
+}
+
+.total-box{
+    margin-top:20px;
+    font-size:22px;
+    font-weight:bold;
+    text-align:right;
+}
+
+.error{
+    color:red;
+    margin-bottom:20px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h2>Thêm hóa đơn</h2>
+
+<hr>
+
+<div
+th:if="${error}"
+class="error">
+
+<span th:text="${error}"></span>
+
+</div>
+
+<form
+th:action="@{/invoices/save}"
+th:object="${invoice}"
+method="post">
+
+<label>
+
+Ngày lập
+
+</label>
+
+<input
+type="date"
+th:field="*{invoiceDate}">
+
+<br><br>
+<table id="productTable">
+
+<thead>
+
+<tr>
+
+<th width="40%">Sản phẩm</th>
+
+<th width="15%">Số lượng</th>
+
+<th width="20%">Đơn giá</th>
+
+<th width="20%">Thành tiền</th>
+
+<th width="5%">Xóa</th>
+
+</tr>
+
+</thead>
+
+<tbody id="tableBody">
+
+<tr>
+
+<td>
+
+<select
+name="details[0].product.id"
+class="product">
+
+<option value="">
+
+-- Chọn sản phẩm --
+
+</option>
+
+<option
+th:each="p : ${products}"
+th:value="${p.id}"
+th:data-price="${p.price}"
+th:text="${p.name}">
+</option>
+
+</select>
+
+</td>
+
+<td>
+
+<input
+type="number"
+name="details[0].quantity"
+class="quantity"
+min="1"
+value="1">
+
+</td>
+
+<td>
+
+<input
+type="text"
+class="price"
+readonly>
+
+</td>
+
+<td>
+
+<input
+type="text"
+class="subtotal"
+readonly>
+
+</td>
+
+<td>
+
+<button
+type="button"
+class="btn-delete">
+
+X
+
+</button>
+
+</td>
+
+</tr>
+
+</tbody>
+
+</table>
+
+<br>
+
+<button
+type="button"
+id="addRow"
+class="btn-add">
+
++ Thêm sản phẩm
+
+</button>
+
+<div class="total-box">
+
+Tổng tiền :
+
+<span id="grandTotal">
+
+0
+
+</span>
+
+VNĐ
+
+</div>
+
+<button
+type="submit"
+class="btn-save">
+
+Lưu hóa đơn
+
+</button>
+
+</form>
+
+<script>
+
+let rowIndex = 1;
+
+// =========================
+// Thêm sản phẩm
+// =========================
+
+document.getElementById("addRow").onclick = function(){
+
+    let tbody = document.getElementById("tableBody");
+
+    let firstRow = tbody.rows[0];
+
+    let newRow = firstRow.cloneNode(true);
+
+    let selects = newRow.querySelectorAll("select");
+
+    let inputs = newRow.querySelectorAll("input");
+
+    selects[0].name =
+        "details[" + rowIndex + "].product.id";
+
+    selects[0].selectedIndex = 0;
+
+    inputs[0].name =
+        "details[" + rowIndex + "].quantity";
+
+    inputs[0].value = 1;
+
+    inputs[1].value = "";
+
+    inputs[2].value = "";
+
+    tbody.appendChild(newRow);
+
+    rowIndex++;
+
+    bindEvents();
+
+};
+
+
+// =========================
+// Gắn sự kiện
+// =========================
+
+function bindEvents(){
+
+    document.querySelectorAll(".product").forEach(function(select){
+
+        select.onchange = calculateRow;
+
+    });
+
+    document.querySelectorAll(".quantity").forEach(function(input){
+
+        input.onkeyup = calculateRow;
+
+        input.onchange = calculateRow;
+
+    });
+
+    document.querySelectorAll(".btn-delete").forEach(function(btn){
+
+        btn.onclick = function(){
+
+            let tbody = document.getElementById("tableBody");
+
+            if(tbody.rows.length==1){
+
+                return;
+
+            }
+
+            btn.parentNode.parentNode.remove();
+
+            updateIndex();
+
+            calculateTotal();
+
+        }
+
+    });
+
+}
+
+bindEvents();
+
+
+// =========================
+// Tính 1 dòng
+// =========================
+
+function calculateRow(){
+
+    let row = this.parentNode.parentNode;
+
+    let product = row.querySelector(".product");
+
+    let quantity = row.querySelector(".quantity");
+
+    let price = row.querySelector(".price");
+
+    let subtotal = row.querySelector(".subtotal");
+
+    let option =
+        product.options[product.selectedIndex];
+
+    let p = Number(
+    	    option.dataset.price || 0
+    	);
+
+    	
+
+    let q = Number(
+        quantity.value || 0
+    );
+
+    price.value = p.toLocaleString("vi-VN");
+
+    subtotal.value = (p * q).toLocaleString("vi-VN");
+
+    calculateTotal();
+
+}
+
+
+// =========================
+// Tổng tiền
+// =========================
+
+function calculateTotal(){
+
+    let total = 0;
+
+    document.querySelectorAll(".subtotal").forEach(function(item){
+
+        // Xóa mọi ký tự không phải số
+        let value = item.value.replace(/[^\d]/g, "");
+
+        total += parseInt(value || "0");
+
+    });
+
+    document.getElementById("grandTotal").innerHTML =
+        total.toLocaleString("vi-VN");
+
+}
+
+
+// =========================
+// Đánh lại index
+// =========================
+
+function updateIndex(){
+
+    let rows =
+        document.querySelectorAll("#tableBody tr");
+
+    rowIndex = 0;
+
+    rows.forEach(function(row){
+
+        row.querySelector(".product").name =
+            "details[" + rowIndex + "].product.id";
+
+        row.querySelector(".quantity").name =
+            "details[" + rowIndex + "].quantity";
+
+        rowIndex++;
+
+    });
+
+}
+document.getElementById("searchProduct").addEventListener("keyup", function(){
+
+    let keyword = this.value.toLowerCase();
+
+    document.querySelectorAll(".product").forEach(function(select){
+
+        Array.from(select.options).forEach(function(option){
+
+            if(option.value==""){
+
+                option.hidden = false;
+                return;
+
+            }
+
+            option.hidden =
+                !option.text.toLowerCase().includes(keyword);
+
+        });
+
+    });
+
+});
+</script>
+</body>
+
+</html>

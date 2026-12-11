@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+<meta charset="UTF-8">
+
+<title>Danh sách danh mục</title>
+
+<style>
+
+body{
+font-family:Arial;
+margin:40px;
+}
+
+table{
+border-collapse:collapse;
+width:700px;
+}
+
+table,th,td{
+border:1px solid black;
+padding:10px;
+text-align:center;
+}
+
+a{
+text-decoration:none;
+margin-right:10px;
+}
+
+button{
+padding:8px 15px;
+margin-bottom:20px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h2>Danh sách danh mục</h2>
+
+<div style="margin:20px 0; display:flex; align-items:center; gap:10px;">
+
+    <a th:href="@{/categories/new}"
+       style="
+            background:#007bff;
+            color:white;
+            padding:10px 18px;
+            text-decoration:none;
+            border-radius:5px;
+            display:inline-block;
+            font-size:16px;">
+        + Thêm danh mục
+    </a>
+
+    <a th:href="@{/dashboard}"
+       style="
+            background:#6c757d;
+            color:white;
+            padding:10px 18px;
+            text-decoration:none;
+            border-radius:5px;
+            display:inline-block;
+            font-size:16px;">
+        ← Quay lại
+    </a>
+
+</div>
+<table>
+
+<tr>
+
+<th>ID</th>
+
+<th>Tên danh mục</th>
+
+<th>Thao tác</th>
+
+</tr>
+
+<tr th:each="c : ${categories}">
+
+<td th:text="${c.id}"></td>
+
+<td th:text="${c.name}"></td>
+
+<td>
+
+<a th:href="@{/categories/edit/{id}(id=${c.id})}"
+   style="
+       background:#ffc107;
+       color:black;
+       padding:8px 16px;
+       text-decoration:none;
+       border-radius:5px;
+       display:inline-block;
+       margin-right:10px;">
+    Sửa
+</a>
+
+<a th:href="@{/categories/delete/{id}(id=${c.id})}"
+   onclick="return confirm('Bạn có chắc muốn xóa?')"
+   style="
+       background:#dc3545;
+       color:black;
+       padding:8px 16px;
+       text-decoration:none;
+       border-radius:5px;
+       display:inline-block;">
+    Xóa
+</a>
+</td>
+
+</tr>
+
+</table>
+
+</body>
+
+</html>

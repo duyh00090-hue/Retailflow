@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+<meta charset="UTF-8">
+
+<title>Chi tiết phiếu nhập</title>
+
+<style>
+
+body{
+    font-family:Arial;
+    margin:40px;
+    background:#f4f6f9;
+}
+
+.box{
+    background:white;
+    padding:25px;
+    border-radius:8px;
+    box-shadow:0 2px 8px rgba(0,0,0,.2);
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:20px;
+}
+
+table,th,td{
+    border:1px solid #ddd;
+}
+
+th{
+    background:#007bff;
+    color:white;
+}
+
+th,td{
+    padding:10px;
+    text-align:center;
+}
+
+.info p{
+    margin:8px 0;
+}
+
+.total{
+    text-align:right;
+    font-size:22px;
+    margin-top:20px;
+    color:#d9534f;
+}
+
+a{
+    display:inline-block;
+    margin-top:25px;
+    background:#6c757d;
+    color:white;
+    padding:10px 18px;
+    text-decoration:none;
+    border-radius:5px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="box">
+
+<h1>CHI TIẾT PHIẾU NHẬP</h1>
+
+<div class="info">
+
+<p><b>Mã phiếu:</b>
+<span th:text="${receipt.id}"></span>
+</p>
+
+<p><b>Nhà cung cấp:</b>
+<span th:text="${receipt.supplierName}"></span>
+</p>
+
+<p><b>Ngày nhập:</b>
+<span th:text="${receipt.importDate}"></span>
+</p>
+
+</div>
+
+<table>
+
+<tr>
+
+<th>Sản phẩm</th>
+
+<th>Số lượng</th>
+
+<th>Giá nhập</th>
+
+<th>Thành tiền</th>
+
+</tr>
+
+<tr th:each="d : ${receipt.details}">
+
+<td th:text="${d.product.name}"></td>
+
+<td th:text="${d.quantity}"></td>
+
+<td th:text="${#numbers.formatDecimal(d.importPrice,0,'COMMA',0,'POINT')} + ' VNĐ'"></td>
+
+<td th:text="${#numbers.formatDecimal(d.amount,0,'COMMA',0,'POINT')} + ' VNĐ'"></td>
+
+</tr>
+
+</table>
+
+<div class="total">
+
+TỔNG TIỀN NHẬP:
+
+<span th:text="${#numbers.formatDecimal(receipt.total,0,'COMMA',0,'POINT')}"></span>
+
+VNĐ
+
+</div>
+
+<a th:href="@{/imports}">
+← Quay lại
+</a>
+
+</div>
+
+</body>
+
+</html>

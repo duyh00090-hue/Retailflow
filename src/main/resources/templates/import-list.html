@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+<meta charset="UTF-8">
+
+<title>Phiếu nhập</title>
+
+<style>
+
+body{
+    font-family:Arial;
+    margin:40px;
+    background:#f4f6f9;
+}
+
+table{
+
+    width:100%;
+    border-collapse:collapse;
+
+}
+
+th,td{
+
+    border:1px solid #ddd;
+
+    padding:10px;
+
+}
+
+th{
+
+    background:#007bff;
+
+    color:white;
+
+}
+
+a.button{
+
+    display:inline-block;
+
+    padding:10px 18px;
+
+    background:#28a745;
+
+    color:white;
+
+    text-decoration:none;
+
+    border-radius:5px;
+
+    margin-bottom:20px;
+
+}
+
+.back{
+
+    background:#6c757d;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>Danh sách phiếu nhập</h1>
+
+<div style="margin:20px 0; display:flex; align-items:center; gap:10px;">
+
+    <a th:href="@{/imports/new}"
+       style="
+            background:#007bff;
+            color:white;
+            padding:10px 18px;
+            text-decoration:none;
+            border-radius:5px;
+            display:inline-block;
+            font-size:16px;">
+        + Thêm phiếu nhập
+    </a>
+
+    <a th:href="@{/dashboard}"
+       style="
+            background:#6c757d;
+            color:white;
+            padding:10px 18px;
+            text-decoration:none;
+            border-radius:5px;
+            display:inline-block;
+            font-size:16px;">
+        ← Quay lại
+    </a>
+
+</div>
+
+<table>
+
+<tr>
+
+    <th>Mã phiếu</th>
+
+    <th>Nhà cung cấp</th>
+
+    <th>Ngày nhập</th>
+
+    <th>Tổng tiền</th>
+
+    <th>Thao tác</th>
+
+</tr>
+
+<tr th:each="r : ${receipts}">
+
+    <td th:text="${r.id}"></td>
+
+    <td th:text="${r.supplierName}"></td>
+
+    <td th:text="${r.importDate}"></td>
+
+    <td th:text="${#numbers.formatDecimal(r.total,0,'COMMA',0,'POINT')} + ' VNĐ'"></td>
+
+    <td>
+
+        <a th:href="@{/imports/{id}(id=${r.id})}"
+   style="
+       background:#007bff;
+       color:white;
+       padding:8px 16px;
+       text-decoration:none;
+       border-radius:5px;
+       display:inline-block;
+       margin-right:10px;">
+    Chi tiết
+</a>
+
+<a th:href="@{/imports/delete/{id}(id=${r.id})}"
+   onclick="return confirm('Bạn có chắc muốn xóa phiếu nhập này?')"
+   style="
+       background:#dc3545;
+       color:white;
+       padding:8px 16px;
+       text-decoration:none;
+       border-radius:5px;
+       display:inline-block;">
+    Xóa
+</a>
+
+    </td>
+
+</tr>
+
+</table>
+
+</body>
+
+</html>
