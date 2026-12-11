@@ -1,4 +1,4 @@
-<img width="580" height="760" alt="Ảnh chụp màn hình 2026-12-11 140918" src="https://github.com/user-attachments/assets/40e0df9c-9514-4a90-a8f7-427b2c67f7a2" />
+
 # RETAILFLOW
 
   Hệ thống quản lý bán lẻ (sản phẩm, nhập kho, hóa đơn, thuế, nhật ký) có tích hợp **thanh toán chuyển khoản tự động qua mã VietQR và Casso**.
