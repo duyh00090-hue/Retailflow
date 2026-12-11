@@ -12,29 +12,18 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
-/**
- * Xác thực request webhook gọi từ Casso. Hỗ trợ 2 kiểu tích hợp:
- *
- *  - Webhook V2: header X-Casso-Signature = "t=<timestamp>,v1=<hex>"
- *                v1 = HMAC-SHA512( key, t + "." + JSON_đã_sắp_xếp_key ), hex.
- *  - Webhook (cũ): header secure-token == chuỗi bí mật cấu hình trên Casso.
- *
- * Chưa cấu hình khóa nào => từ chối mọi request (an toàn mặc định).
- * Khi xác thực thất bại, lý do được ghi vào log (không in ra key) để dễ gỡ lỗi.
- */
+
 @Component
 public class CassoVerifier {
 
     private static final Logger log = LoggerFactory.getLogger(CassoVerifier.class);
 
     @Value("${casso.secure-key:}")
-    private String secureKey;      // Key bảo mật của Webhook V2
-
-    @Value("${casso.secure-token:}")
-    private String secureToken;    // Key bảo mật của Webhook cũ
+    private String secureKey;      
+  
 
     public boolean verify(Map<String, Object> body, String signatureHeader, String tokenHeader) {
-        // trim(): file .properties giữ nguyên dấu cách thừa ở cuối dòng
+       
         String key = secureKey == null ? "" : secureKey.trim();
         String token = secureToken == null ? "" : secureToken.trim();
 
@@ -63,7 +52,6 @@ public class CassoVerifier {
         return false;
     }
 
-    /** Public static để dễ kiểm thử bằng bộ dữ liệu mẫu của Casso. */
     public static boolean verifyV2(Map<String, Object> body, String signatureHeader, String key) {
         try {
             String[] tv = parseHeader(signatureHeader);
@@ -97,7 +85,7 @@ public class CassoVerifier {
         return hex.toString();
     }
 
-    /** Ghi log chẩn đoán, KHÔNG in key (chỉ in độ dài). Xóa đoạn này khi chạy thật. */
+  
     private void logMismatch(Map<String, Object> body, String header, String key) {
         try {
             String[] tv = parseHeader(header);
