@@ -20,11 +20,7 @@ import com.hust.project2.retail_tax_management.entity.PaymentTransaction;
 import com.hust.project2.retail_tax_management.repository.InvoiceRepository;
 import com.hust.project2.retail_tax_management.repository.PaymentTransactionRepository;
 
-/**
- * Nghiệp vụ thanh toán chuyển khoản qua Casso:
- *  1. Sinh mã QR VietQR kèm nội dung chuyển khoản "HD<id>"
- *  2. Nhận giao dịch từ webhook, tìm hóa đơn theo nội dung, cập nhật trạng thái thanh toán
- */
+
 @Service
 public class PaymentService {
 
@@ -33,11 +29,11 @@ public class PaymentService {
     @Autowired private AuditLogService auditLogService;
 
     @Value("${payment.prefix:HD}")        private String prefix;
-    @Value("${payment.bank-id:}")         private String bankId;       // vd: MBBank, VCB hoặc BIN 970422
+    @Value("${payment.bank-id:}")         private String bankId;       
     @Value("${payment.account-no:}")      private String accountNo;
     @Value("${payment.account-name:}")    private String accountName;
 
-    /** Thông tin hiển thị trên trang hóa đơn. */
+    
     public static class PaymentInfo {
         private final String code;
         private final String qrUrl;
@@ -80,14 +76,7 @@ public class PaymentService {
         return URLEncoder.encode(s, StandardCharsets.UTF_8);
     }
 
-    // ------------------------------------------------------------ webhook
 
-    /**
-     * Xử lý body webhook đã được xác thực chữ ký.
-     * Hỗ trợ cả 2 định dạng của Casso: data là object (Webhook V2) hoặc mảng (Webhook cũ).
-     *
-     * @return danh sách kết quả xử lý từng giao dịch (để log / trả về)
-     */
     @Transactional
     public List<String> processWebhook(Map<String, Object> body) {
         List<Map<String, Object>> txs = new ArrayList<>();
@@ -113,7 +102,7 @@ public class PaymentService {
         String description = t.get("description") == null ? "" : t.get("description").toString();
         Object ref = t.get("reference") != null ? t.get("reference") : t.get("tid");
 
-        // 1. Chống xử lý trùng
+       
         if (cassoId != null && txRepository.existsByCassoId(cassoId)) {
             return "Bỏ qua giao dịch trùng id=" + cassoId;
         }
@@ -124,14 +113,14 @@ public class PaymentService {
         tx.setDescription(description);
         tx.setAmount(amount);
 
-        // 2. Chỉ xử lý tiền vào (tiền ra Casso gửi số âm)
+        
         if (amount <= 0) {
             tx.setNote("Bỏ qua: không phải giao dịch tiền vào");
             txRepository.save(tx);
             return tx.getNote();
         }
 
-        // 3. Tìm mã hóa đơn trong nội dung chuyển khoản, vd "NGUYEN VAN A HD12 FT2603"
+        
         Matcher m = Pattern.compile(Pattern.quote(prefix) + "(\\d{1,9})",
                 Pattern.CASE_INSENSITIVE).matcher(description);
         Invoice invoice = m.find()
@@ -144,7 +133,7 @@ public class PaymentService {
             tx.setInvoiceId(invoice.getId());
             tx.setNote("Hóa đơn đã hủy, cần hoàn tiền thủ công");
         } else {
-            // 4. Cộng dồn tiền đã nhận; đủ tiền thì chuyển sang "Đã thanh toán"
+           
             invoice.setPaidAmount(invoice.getPaidAmount() + amount);
             if (invoice.getPaidAmount() + 0.5 >= invoice.getTotal()) {
                 invoice.setPaymentStatus(Invoice.PAID);
