@@ -84,11 +84,10 @@ flowchart TB
 
  | Biến | Ý nghĩa | Ví dụ |
  |--|--|--|
- | `BANK_ID` | Tên ngắn ngân hàng trên VietQR hoặc mã BIN | `MBBank`, `VCB`, `970422` |
+ | `BANK_ID` | Tên ngắn ngân hàng trên VietQR | `MBBank`, `VCB` |
  | `BANK_ACCOUNT_NO` | Số tài khoản nhận tiền (trùng tài khoản liên kết Casso) | `0123456789` |
  | `BANK_ACCOUNT_NAME` | Tên chủ tài khoản | `NGUYEN VAN A` |
  | `CASSO_SECURE_KEY` | "Key bảo mật" của tích hợp Webhook V2 | do Casso cấp |
- | `CASSO_SECURE_TOKEN` | "Key bảo mật" của Webhook (cũ), nếu dùng | do Casso cấp |
 
  ``` powershell
  # Windows PowerShell
@@ -97,68 +96,36 @@ flowchart TB
  $env:BANK_ACCOUNT_NAME="YOUR_ACCOUNT_NAME"
  $env:CASSO_SECURE_KEY="YOUR_SECRET_KEY"
  ```
- ``` bash
- # Linux / macOS
- export BANK_ID="MBBank"
- export BANK_ACCOUNT_NO="YOUR_ACCOUNT_NUMBER"
- export BANK_ACCOUNT_NAME="YOUR_ACCOUNT_NAME"
- export CASSO_SECURE_KEY="YOUR_SECRET_KEY"
- ```
-
- > ⚠️ Spring Boot ưu tiên **biến môi trường** hơn `application.properties`. Đã đặt biến thì sửa giá trị trong file sẽ không có tác dụng. Mọi thay đổi cấu hình chỉ có hiệu lực sau khi **chạy lại** ứng dụng. Không đưa khóa bí mật, số tài khoản thật vào mã nguồn đẩy lên GitHub.
 
 ### 3. Chạy ứng dụng
 
- - Dòng lệnh: `./mvnw spring-boot:run` (Windows: `mvnw.cmd spring-boot:run`).
- - Eclipse:
-   1. **File → Import → Maven → Existing Maven Projects**, chọn thư mục chứa `pom.xml`, tích chọn project, **Finish**; sau đó chuột phải project → **Maven → Update Project** (tích *Force Update*).
-   2. Chuột phải `RetailTaxManagementApplication.java` → **Run As → Java Application**.
-   3. Khai biến môi trường ở **Run → Run Configurations → Java Application → Environment**, rồi chạy lại.
-   4. Nên đặt dự án ở đường dẫn ngắn, không dấu, không khoảng trắng (ví dụ `F:\retailflow`).
- - Khi Console hiện `Started RetailTaxManagementApplication`, mở http://localhost:8080.
+ - Trong Eclipse:
+   1. Khai biến môi trường ở **Run → Run Configurations → Java Application → Environment**.
+   2. Chạy file `RetailTaxManagementApplication.java`.
+   3. Mở http://localhost:8080.
 
 ### 4. Tạo tài khoản đăng nhập
 
- Dự án không có sẵn dữ liệu người dùng. Sau lần chạy đầu (đã có bảng `users`), thêm tài khoản kiểm thử:
- ``` sql
- USE retail_tax;
- INSERT INTO users (username, password, role) VALUES ('admin', '123456', 'ADMIN'), ('staff', '123456', 'STAFF');
- ```
- > Chỉ dùng để thử cục bộ; mật khẩu hiện lưu dạng thô theo mã nguồn gốc (xem mục PHÁT SINH).
+ Dự án không có sẵn dữ liệu người dùng. Sau lần chạy đầu (đã có bảng `users`), thêm tài khoản **ADMIN**
 
-### 5. Self Test: thanh toán QR không cần chuyển tiền thật
+### 5. Test: thanh toán QR không cần chuyển tiền thật
 
- 1. Đăng nhập `admin / 123456`, tạo danh mục, sản phẩm, rồi **lập một hóa đơn** (ví dụ mã `HD12`).
- 2. Bấm **Xem** hóa đơn: phải thấy mã VietQR, số tiền và nội dung chuyển khoản `HD12`. Giữ nguyên trang này.
- 3. Mở terminal khác, giả lập khách chuyển đủ tiền (khóa phải trùng khóa của ứng dụng):
+ 1. Đăng nhập tài khoản **ADMIN**, tạo danh mục, sản phẩm, rồi **lập một hóa đơn** (ví dụ mã `HD10`, số tiền thanh toán 10.000đ).
+ 2. Bấm **Xem** hóa đơn: xuất hiện mã VietQR, số tiền và nội dung chuyển khoản `HD10`. Giữ nguyên trang.
+ 3. Mở terminal, giả lập khách chuyển đủ tiền (**Lưu ý**: khóa phải trùng khóa của ứng dụng):
     ``` bash
     export CASSO_SECURE_KEY="YOUR_SECRET_KEY"   # Windows PowerShell: $env:CASSO_SECURE_KEY="YOUR_SECRET_KEY"
-    python tools/simulate_casso_webhook.py --invoice 12 --amount 50000
+    python tools/simulate_casso_webhook.py --invoice 10 --amount 10000
     ```
  4. Kết quả đúng: terminal in `200 {"success":true,...}`; trong ≤ 3 giây trang hóa đơn tự đổi thành **✔ Đã thanh toán**; trang `/audit` có dòng `CASSO – THANH TOÁN`.
 
- Các tình huống kiểm thử thêm:
+### 6. Chạy với Casso thật
 
- | Tình huống | Cách thử | Kết quả mong đợi |
- |--|--|--|
- | Chuyển thiếu | `--invoice 12 --amount <nhỏ hơn tổng>` | *Thanh toán thiếu*; QR chỉ còn phần thiếu |
- | Chuyển bổ sung | Gửi thêm phần còn thiếu | Cộng dồn, chuyển *Đã thanh toán* |
- | Giao dịch gửi lặp | Chạy 2 lần với `--txid 777` | Lần 2 bị bỏ qua, không cộng tiền lần nữa |
- | Sai khóa | Đặt `CASSO_SECURE_KEY` khác khóa của ứng dụng | HTTP 401 |
- | Nội dung không khớp | `--content "chuyen khoan linh tinh" --amount 10000` | Giao dịch được lưu, không gắn hóa đơn |
- | Webhook định dạng cũ | Thêm `--legacy`, đặt `CASSO_SECURE_TOKEN` | Được xử lý như Webhook V2 |
- | Hủy hóa đơn đã thu tiền | Mở danh sách hóa đơn | Nút Hủy bị ẩn; gọi trực tiếp thì bị từ chối kèm thông báo |
- | STAFF truy cập trái quyền | Gọi `/invoices/delete-all` bằng tài khoản `staff` | HTTP 403 |
-
- Kiểm tra thuật toán ký bằng dữ liệu mẫu chính thức của Casso: `python tools/simulate_casso_webhook.py --selftest`.
-
-### 6. Chạy với Casso thật (tùy chọn)
-
- 1. Mở đường hầm HTTPS: `ngrok http 8080`, được địa chỉ `https://xxxx.ngrok-free.app` (giữ nguyên cửa sổ ngrok; trang `http://127.0.0.1:4040` cho xem từng request Casso gửi tới).
- 2. Đăng ký Casso, **liên kết tài khoản ngân hàng** nhận tiền. Vào **Tích hợp → Thêm tích hợp → Webhook V2** (nếu không còn thì chọn **Webhook**), chọn tài khoản ngân hàng.
- 3. Điền Webhook URL: `https://xxxx.ngrok-free.app/api/casso/webhook`. Sao chép **Key bảo mật** Casso cấp vào `CASSO_SECURE_KEY`, rồi **chạy lại** ứng dụng.
+ 1. Mở đường hầm HTTPS: `ngrok http 8080`, được địa chỉ `https://xxxx.ngrok-free.app`.
+ 2. Đăng ký Casso và liên kết tài khoản ngân hàng.
+ 3. Điền Webhook URL, Sao chép **Key bảo mật** Casso và cấp vào `CASSO_SECURE_KEY`, rồi **chạy lại** ứng dụng.
  4. Bấm **Gọi thử**: kết quả đúng là HTTP 200 và bảng `payment_transactions` có dòng ghi chú "Không khớp hóa đơn nào" (giao dịch thử không có mã hóa đơn). Sau đó bấm **Lưu** tích hợp.
- 5. Lập hóa đơn nhỏ, quét QR và chuyển tiền thật **từ một tài khoản khác**, giữ nguyên nội dung `HD<id>`. Hóa đơn sẽ tự chuyển sang *Đã thanh toán* sau vài giây.
+ 5. Lập hóa đơn, quét QR và chuyển tiền thật **từ một tài khoản khác**, giữ nguyên nội dung `HD<id>`. Hóa đơn tự chuyển sang *Đã thanh toán* sau vài giây.
 
 ## NGUYÊN LÝ CƠ BẢN
 
@@ -168,7 +135,7 @@ flowchart TB
 
   |Thành phần|Vai trò|
   |--|--|
-  |Máy chủ ứng dụng|Chạy Spring Boot và MySQL (có thể tách riêng)|
+  |Máy chủ ứng dụng|Chạy Spring Boot và MySQL|
   |Máy trạm nhân viên|Trình duyệt web để lập hóa đơn, xem mã QR|
   |Điện thoại khách hàng|Ứng dụng ngân hàng để quét QR và chuyển khoản|
   |Máy dev (khi test)|Chạy ngrok và công cụ giả lập Python|
@@ -180,19 +147,9 @@ flowchart TB
   |Front-end Thymeleaf + JavaScript|Hiển thị giao diện, hiển thị QR, hỏi trạng thái thanh toán mỗi 3 giây|Trình duyệt (HTML do máy chủ ứng dụng sinh ra)|
   |Controller / Service / Repository|Xử lý nghiệp vụ bán lẻ, truy cập CSDL|Máy chủ ứng dụng|
   |`PaymentController`, `CassoVerifier`, `PaymentService`, `JsonLite`|Nhận webhook, xác thực chữ ký, đối chiếu giao dịch với hóa đơn|Máy chủ ứng dụng|
-  |Spring Security|Đăng nhập, phân quyền ADMIN/STAFF; mở riêng endpoint webhook|Máy chủ ứng dụng|
   |MySQL|Lưu sản phẩm, hóa đơn, giao dịch thanh toán, nhật ký|Máy chủ CSDL|
-  |VietQR (`img.vietqr.io`)|Sinh ảnh mã QR từ URL|Dịch vụ cloud|
+  |VietQR|Sinh ảnh mã QR từ URL|Dịch vụ cloud|
   |Casso|Phát hiện tiền vào tài khoản ngân hàng, gửi webhook|Dịch vụ cloud|
-
-- Phân quyền:
-
-  |Chức năng|ADMIN|STAFF|
-  |--|:-:|:-:|
-  |Đăng nhập, Dashboard; xem, lập hóa đơn; xem QR thanh toán|✔|✔|
-  |Hủy hóa đơn, xóa toàn bộ hóa đơn|✔|✖|
-  |Quản lý sản phẩm, danh mục, nhập kho; xem nhật ký `/audit`|✔|✖|
-  |`POST /api/casso/webhook` (Casso gọi vào)|Công khai, xác thực bằng chữ ký / secure-token||
 
 ```mermaid
 sequenceDiagram
