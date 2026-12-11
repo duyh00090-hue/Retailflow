@@ -192,20 +192,14 @@ sequenceDiagram
   2. Sắp xếp các khóa JSON tăng dần ở mọi cấp, sinh chuỗi JSON gọn không khoảng trắng (canonical JSON).
   3. Ghép `t + "." + chuỗi_JSON`, tính `HMAC-SHA512` với khóa bí mật, đổi sang hex.
   4. So sánh với `v1` bằng phép so sánh thời gian cố định (`MessageDigest.isEqual`); khác nhau thì trả `401`.
-  5. Với Webhook cũ: so header `secure-token` với khóa cấu hình. Chưa cấu hình khóa nào thì từ chối tất cả (fail-closed). Khóa được cắt khoảng trắng thừa; khi thất bại, ứng dụng ghi log độ dài khóa đang dùng (không ghi khóa) để dễ gỡ lỗi.
-  - Đã đối chiếu với bộ dữ liệu mẫu chính thức của Casso và kiểm tra chéo Java ↔ Python (có tiếng Việt, ký tự đặc biệt). Việc đọc/ghi JSON do lớp `JsonLite` đảm nhiệm, không phụ thuộc phiên bản Jackson.
-
-- **Khớp giao dịch với hóa đơn**: tìm `HD(\d{1,9})` trong nội dung chuyển khoản (không phân biệt hoa/thường, vì ngân hàng có thể đổi định dạng nội dung); `paidAmount += amount`; nếu `paidAmount ≥ total` thì *Đã thanh toán*, ngược lại *Thanh toán thiếu*.
+    
+- **Khớp giao dịch với hóa đơn**: tìm `HD(\d{1,9})` trong nội dung chuyển khoản (không phân biệt hoa/thường, vì ngân hàng có thể đổi định dạng nội dung); `paidAmount += amount`; nếu `paidAmount ≥ total` thì *Đã thanh toán*.
   - Không tìm thấy hóa đơn: lưu giao dịch với ghi chú để đối soát.
   - Hóa đơn đã hủy: lưu giao dịch kèm ghi chú cần hoàn tiền thủ công, không thay đổi hóa đơn.
   - Giao dịch có số tiền không dương (tiền ra): bỏ qua.
   - Toàn bộ xử lý một webhook nằm trong một transaction CSDL và được ghi nhật ký.
 
-- **Chống xử lý trùng (idempotency)**: Casso có thể gọi lại cùng một giao dịch. Cột `payment_transactions.casso_id` có ràng buộc `UNIQUE`; đã có thì bỏ qua, không cộng tiền lần nữa.
-
-- **Tạo mã VietQR**: ghép URL `https://img.vietqr.io/image/<BANK_ID>-<SỐ_TK>-compact2.png?amount=<VND>&addInfo=HD<id>&accountName=<TÊN>`. `amount` là số tiền còn phải thanh toán (tổng hóa đơn trừ số đã nhận).
-
-- **Cập nhật giao diện**: JavaScript gọi `GET /invoices/{id}/payment-status` mỗi 3 giây; khi `paid = true` thì tải lại trang (không dùng WebSocket).
+- **Cập nhật giao diện**: JavaScript gọi `GET /invoices/{id}/payment-status` mỗi 3 giây; khi `paid = true` thì tải lại trang.
 
 - **Bảo vệ hóa đơn đã thu tiền**: `InvoiceService.cancelInvoice` từ chối hủy khi `paid_amount > 0`; giao diện ẩn nút Hủy. Tránh tình huống hóa đơn bị hủy, hàng hoàn kho, trong khi tiền của khách vẫn nằm trong tài khoản.
 
@@ -216,7 +210,7 @@ sequenceDiagram
 
 ### THIẾT KẾ CƠ SỞ DỮ LIỆU
 
-- Sơ đồ quan hệ thực thể (phần in đậm trong bảng bên dưới là phần được bổ sung cho thanh toán):
+- Sơ đồ quan hệ thực thể:
 
 ```mermaid
 erDiagram
@@ -287,7 +281,6 @@ erDiagram
         long id PK
         string username UK
         string password
-        string role
     }
     AUDIT_LOGS {
         long id PK
@@ -307,40 +300,35 @@ erDiagram
   |Bảng|Trường|Ý nghĩa|
   |--|--|--|
   |`invoices`|`status`|Trạng thái nghiệp vụ: *Đã lập* / *Đã hủy*|
-  |`invoices`|**`payment_status`**|**Mới.** *Chưa thanh toán* / *Thanh toán thiếu* / *Đã thanh toán* (giá trị trống hiểu là chưa thanh toán)|
-  |`invoices`|**`paid_amount`**|**Mới.** Tổng số tiền đã nhận, cộng dồn qua các giao dịch|
-  |`invoices`|**`paid_at`**|**Mới.** Thời điểm nhận đủ tiền|
-  |`payment_transactions`|**`casso_id`**|**Bảng mới.** Mã giao dịch do Casso cấp, ràng buộc `UNIQUE` để chống xử lý trùng|
+  |`invoices`|`payment_status`| *Chưa thanh toán*/ *Đã thanh toán*|
+  |`invoices`|`paid_amount`|Tổng số tiền đã nhận, cộng dồn qua các giao dịch|
+  |`invoices`|`paid_at`|Thời điểm nhận đủ tiền|
+  |`payment_transactions`|`casso_id`|Mã giao dịch do Casso cấp, ràng buộc `UNIQUE` để chống xử lý trùng|
   |`payment_transactions`|`reference`|Mã giao dịch phía ngân hàng|
   |`payment_transactions`|`description`|Nội dung chuyển khoản (chứa mã `HD<id>`)|
   |`payment_transactions`|`amount`|Số tiền giao dịch (VND)|
-  |`payment_transactions`|`invoice_id`|Hóa đơn khớp được; để trống nếu không khớp (không có khóa ngoại cứng)|
-  |`payment_transactions`|`note`|Kết quả xử lý, ví dụ "Không khớp hóa đơn nào"|
+  |`payment_transactions`|`invoice_id`|Hóa đơn khớp được; để trống nếu không khớp|
+  |`payment_transactions`|`note`|Kết quả xử lý|
   |`products`|`quantity`|Tồn kho; giảm khi lập hóa đơn, tăng khi nhập kho hoặc hủy hóa đơn|
-  |`users`|`role`|`ADMIN` hoặc `STAFF`|
   |`audit_logs`|`username`, `action`|Người thực hiện (`CASSO` cho thanh toán tự động) và loại thao tác|
 
-  Các cột thanh toán mới cho phép `NULL` nên dữ liệu hóa đơn cũ vẫn dùng bình thường.
 
-- Cấu trúc file cấu hình `src/main/resources/application.properties` (phần thanh toán; giá trị nhạy cảm đọc từ biến môi trường):
+- Cấu trúc file cấu hình `src/main/resources/application.properties`:
 
   ``` properties
   # Webhook V2 của Casso: kiểm tra chữ ký X-Casso-Signature
   casso.secure-key=${CASSO_SECURE_KEY:}
-  # Webhook (cũ) của Casso: so với header secure-token
-  casso.secure-token=${CASSO_SECURE_TOKEN:}
-
   # Tài khoản nhận tiền (dùng để vẽ mã VietQR)
   payment.bank-id=${BANK_ID:}
   payment.account-no=${BANK_ACCOUNT_NO:}
   payment.account-name=${BANK_ACCOUNT_NAME:}
-  # Tiền tố nội dung chuyển khoản: hóa đơn id 12 -> HD12
+  # Tiền tố nội dung chuyển khoản: hóa đơn id 10 -> HD10
   payment.prefix=HD
   ```
 
 ### CÁC PAYLOAD
 
-- Webhook Casso gọi vào ứng dụng, `POST /api/casso/webhook`, header `X-Casso-Signature: t=<timestamp>,v1=<hex>` (cấu trúc theo dữ liệu Casso Webhook V2 thực tế, giá trị là dữ liệu giả):
+- Webhook Casso gọi vào ứng dụng, `POST /api/casso/webhook`, header `X-Casso-Signature: t=<timestamp>,v1=<hex>` :
 
   ``` json
   {
@@ -348,10 +336,10 @@ erDiagram
     "data": {
       "id": 1234567,
       "reference": "FT26123456",
-      "description": "NGUYEN VAN A chuyen khoan HD12",
-      "amount": 50000,
+      "description": "NGUYEN VAN A chuyen khoan HD10",
+      "amount": 10000,
       "runningBalance": 25050000,
-      "transactionDateTime": "2026-12-09 15:36:21",
+      "transactionDateTime": "2026-12-09 21:36:21",
       "booking_date": "2026-12-09",
       "accountNumber": "0123456789",
       "bankName": "MBBank",
@@ -367,25 +355,13 @@ erDiagram
   }
   ```
 
-- Webhook định dạng cũ: header `secure-token: <khóa>`, trường `data` là **mảng** các giao dịch, dùng `tid` thay cho `reference`:
-
-  ``` json
-  { "error": 0, "data": [ { "id": 1234567, "tid": "FT26123456", "description": "chuyen khoan HD12", "amount": 50000, "when": "2026-12-09 15:36:21" } ] }
-  ```
-
-- Phản hồi của ứng dụng cho webhook (trường `success` phục vụ chế độ Strict mode của Casso):
+- Phản hồi của ứng dụng cho webhook:
 
   |Tình huống|HTTP|Body|
   |--|--:|--|
   |Xử lý xong|200|`{"success":true,"message":"OK","results":["Đã ghi nhận vào hóa đơn → Đã thanh toán"]}`|
   |Sai chữ ký / token|401|`{"success":false,"message":"Sai chữ ký / secure-token"}`|
   |Body không phải JSON|400|`{"success":false,"message":"JSON không hợp lệ"}`|
-
-- API nội bộ cho trang hóa đơn (cần đăng nhập), `GET /invoices/{id}/payment-status`:
-
-  ``` json
-  { "paid": true, "status": "Đã thanh toán", "paidAmount": 50000 }
-  ```
 
 - URL ảnh mã VietQR (do ứng dụng tạo, trình duyệt tải từ VietQR):
 
@@ -401,7 +377,6 @@ erDiagram
   |`--amount <VND>`|Số tiền chuyển|
   |`--content "<text>"`|Tự đặt nội dung chuyển khoản (ghi đè `--invoice`)|
   |`--txid <số>`|Mã giao dịch Casso; gửi lại cùng mã để thử chống trùng|
-  |`--legacy`|Dùng định dạng Webhook cũ (header `secure-token`)|
   |`--url <địa chỉ>`|Địa chỉ webhook, mặc định `http://localhost:8080/api/casso/webhook`|
   |`--selftest`|Kiểm tra thuật toán ký với dữ liệu mẫu chính thức của Casso|
 
@@ -479,48 +454,11 @@ erDiagram
 
 - __Lỗi: Casso "Gọi thử" báo Thất bại, HTTP 401 "Sai chữ ký / secure-token"__
   - Chi tiết: ứng dụng nhận được request qua ngrok nhưng từ chối xác thực dù đã dán đúng Key bảo mật vào `application.properties`.
-  - Nguyên nhân: biến môi trường `CASSO_SECURE_KEY=test-key-123` (đặt từ lúc test giả lập trong Run Configuration của Eclipse) được Spring Boot ưu tiên hơn `application.properties`. Log chẩn đoán cho thấy độ dài khóa đang dùng là 12 ký tự, không phải khóa Casso.
-  - Giải pháp: sửa giá trị biến môi trường, chạy lại ứng dụng. Đã bổ sung `trim()` khóa và log chẩn đoán (độ dài khóa, đầu chữ ký, chuỗi JSON chuẩn hóa) trong `CassoVerifier` để xác định nhanh nguyên nhân.
-
-- __Lỗi: Eclipse báo 11 lỗi biên dịch trong `PaymentService`, `PaymentController` (`PAID`, `getPaidAmount()`, `isPaid()`... is undefined)__
-  - Chi tiết: các hàm và hằng số về thanh toán không tìm thấy.
-  - Nguyên nhân: file `Invoice.java` trong project vẫn là bản cũ, chưa có các trường thanh toán.
-  - Giải pháp: thay bằng bản có `paymentStatus`, `paidAmount`, `paidAt`, rồi Clean project.
-
-- __Lỗi: Eclipse "Could not find or load main class ...RetailTaxManagementApplication"__
-  - Chi tiết: không chạy được ứng dụng sau khi import lại project; một cấu hình Run còn trỏ vào lớp thư viện ANTLR (`PredictionMode.AltAndContextMap`) và project cũ không còn tồn tại.
-  - Nguyên nhân: Run Configuration cũ trỏ tới project đã xóa/đổi tên; nhiều khả năng đường dẫn thư mục có dấu và khoảng trắng cũng gây khó khăn.
-  - Giải pháp: xóa cấu hình Run cũ, đổi tên thư mục sang đường dẫn không dấu, import lại và chạy bằng cách chuột phải `RetailTaxManagementApplication.java` → Run As → Java Application.
-
-- __Lỗi: Trang hóa đơn không hiện mã QR__
-  - Chi tiết: khung thanh toán chỉ có dòng chữ đỏ "Chưa cấu hình tài khoản ngân hàng", hoặc không có khung.
-  - Nguyên nhân: chưa khai `BANK_ID` / `BANK_ACCOUNT_NO`; hoặc `invoice-detail.html` vẫn là bản cũ.
-  - Giải pháp: khai đủ biến môi trường và chạy lại; thay file giao diện bản mới.
-
-- __Lỗi: STAFF vẫn hủy và xóa được hóa đơn__ (đã sửa)
-  - Chi tiết: giao diện ẩn nút nhưng gọi thẳng `/invoices/cancel/{id}` hoặc `/invoices/delete-all` vẫn thực hiện được.
-  - Nguyên nhân: `SecurityConfig` có hai quy tắc `requestMatchers("/invoices/**")` liền nhau; Spring Security chỉ áp dụng quy tắc khớp đầu tiên (STAFF + ADMIN), quy tắc "chỉ ADMIN" không bao giờ có tác dụng.
-  - Giải pháp: đặt quy tắc ADMIN cho `/invoices/cancel/**` và `/invoices/delete-all` **trước** quy tắc chung.
-
-- __Lỗi: Lợi nhuận trên Dashboard bị tính sai__ (chưa xử lý)
-  - Chi tiết: giá vốn hàng đã bán luôn bằng 0 nên lợi nhuận bằng doanh thu trừ thuế.
-  - Nguyên nhân: `DashboardController` so sánh trạng thái hóa đơn với `"ACTIVE"`, trong khi giá trị thật là `"Đã lập"` / `"Đã hủy"`.
-  - Giải pháp: đổi điều kiện thành `"Đã lập"` (chưa áp dụng).
-
-- __Hạn chế: bảo mật tài khoản__ (kế thừa từ mã nguồn gốc, chưa xử lý)
-  - Chi tiết: mật khẩu lưu dạng thô, CSRF đang tắt.
-  - Nguyên nhân: dùng `NoOpPasswordEncoder` và `csrf.disable()`.
-  - Giải pháp: chuyển sang BCrypt (băm lại mật khẩu cũ), bật lại CSRF và chỉ miễn riêng `/api/casso/webhook`.
-
-- __Hạn chế: đối soát và hoàn tiền__ (chưa xử lý)
-  - Chi tiết: giao dịch không khớp hóa đơn, chuyển dư, hóa đơn đã hủy sau khi nhận tiền chỉ được ghi vào `payment_transactions`; chưa có màn hình gán thủ công, chưa có hoàn tiền tự động.
-  - Nguyên nhân: nằm ngoài phạm vi đã triển khai.
-  - Giải pháp: bổ sung màn hình đối soát cho ADMIN và quy trình hoàn tiền.
+  - Nguyên nhân: do biến môi trường đặt từ lúc test giả lập trong Run Configuration của Eclipse được Spring Boot ưu tiên hơn biến trong `application.properties`.
+  - Giải pháp: sửa giá trị biến môi trường, chạy lại ứng dụng.
 
 - __Hạn chế khác__
-  - Thuế tạm tính dùng tỷ lệ cố định 1,5% trong mã nguồn, chưa cấu hình được từ giao diện (dù có sẵn `TaxConfig`).
-  - Địa chỉ ngrok bản miễn phí đổi sau mỗi lần chạy lại: phải cập nhật Webhook URL trên Casso. Nên dùng tên miền cố định khi triển khai thật.
-  - Casso công bố tài liệu API V2 dừng từ 31/12/2026; cần kiểm tra loại webhook còn được cung cấp. Ứng dụng nhận được cả hai định dạng (V2 có chữ ký và Webhook cũ).
+  - Địa chỉ ngrok bản miễn phí đổi sau mỗi lần chạy lại: phải cập nhật Webhook URL trên Casso.
   - Chưa có bộ kiểm thử tự động; thuật toán ký được kiểm chứng bằng dữ liệu mẫu chính thức của Casso và công cụ giả lập. Việc mở rộng sang SePay, payOS chưa được kiểm thử.
 
 ## KẾT QUẢ
@@ -542,4 +480,3 @@ erDiagram
    ![Hóa đơn](docs/images/13-invoices.png)
    ![Nhật ký](docs/images/14-audit.png)
 
-> Khi chụp ảnh, che hoặc không để lộ khóa bí mật, số tài khoản ngân hàng thật và địa chỉ ngrok.
