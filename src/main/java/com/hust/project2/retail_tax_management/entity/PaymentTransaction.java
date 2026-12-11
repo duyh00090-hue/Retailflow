@@ -4,11 +4,6 @@ import java.time.LocalDateTime;
 
 import jakarta.persistence.*;
 
-/**
- * Mỗi giao dịch "tiền vào" mà Casso báo về. Dùng để:
- *  - chống xử lý trùng (cassoId là duy nhất, Casso có thể gọi lại webhook nhiều lần)
- *  - lưu vết, kể cả giao dịch không khớp hóa đơn nào để đối soát thủ công
- */
 @Entity
 @Table(name = "payment_transactions")
 public class PaymentTransaction {
@@ -18,19 +13,19 @@ public class PaymentTransaction {
     private Long id;
 
     @Column(unique = true)
-    private Long cassoId;            // id giao dịch do Casso cấp
+    private Long cassoId;            
 
-    private String reference;        // mã giao dịch phía ngân hàng
+    private String reference;        
 
     @Column(length = 500)
-    private String description;      // nội dung chuyển khoản
+    private String description;      
 
-    private Long amount;             // VND
+    private Long amount;             
 
-    private Long invoiceId;          // hóa đơn khớp được (null nếu không khớp)
+    private Long invoiceId;         
 
     @Column(length = 255)
-    private String note;             // kết quả xử lý
+    private String note;             
 
     private LocalDateTime receivedAt = LocalDateTime.now();
 
