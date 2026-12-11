@@ -119,7 +119,7 @@ flowchart TB
  2. Bấm **Xem** hóa đơn: xuất hiện mã VietQR, số tiền và nội dung chuyển khoản `HD10`. Giữ nguyên trang.
  3. Mở terminal, giả lập khách chuyển đủ tiền (**Lưu ý**: khóa phải trùng khóa của ứng dụng):
     ``` bash
-    export CASSO_SECURE_KEY="YOUR_SECRET_KEY"   # Windows PowerShell: $env:CASSO_SECURE_KEY="YOUR_SECRET_KEY"
+    set CASSO_SECURE_KEY="YOUR_SECRET_KEY"   
     python tools/simulate_casso_webhook.py --invoice 10 --amount 10000
     ```
  4. Kết quả đúng: terminal in `200 {"success":true,...}`; trong ≤ 3 giây trang hóa đơn tự đổi thành **✔ Đã thanh toán**; trang `/audit` có dòng `CASSO – THANH TOÁN`.
