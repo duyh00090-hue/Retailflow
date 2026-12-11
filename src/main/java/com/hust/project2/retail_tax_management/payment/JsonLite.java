@@ -7,14 +7,7 @@ import java.util.Map;
 import java.util.LinkedHashMap;
 import java.util.TreeMap;
 
-/**
- * Bộ đọc/ghi JSON tối giản, không phụ thuộc thư viện ngoài (tránh lệ thuộc phiên bản Jackson).
- *
- * Dùng cho 2 việc:
- *  1. parse body webhook của Casso thành Map / List / String / BigDecimal / Boolean / null
- *  2. sinh lại chuỗi JSON "chuẩn hóa" (key sắp xếp A→Z, không khoảng trắng) để kiểm tra
- *     chữ ký số HMAC-SHA512 của Casso Webhook V2.
- */
+
 public final class JsonLite {
 
     private final String s;
@@ -24,7 +17,7 @@ public final class JsonLite {
         this.s = s;
     }
 
-    // ---------------------------------------------------------------- parse
+   
 
     @SuppressWarnings("unchecked")
     public static Map<String, Object> parseObject(String text) {
@@ -112,7 +105,7 @@ public final class JsonLite {
                     sb.append((char) Integer.parseInt(s.substring(i, i + 4), 16));
                     i += 4;
                     break;
-                default: sb.append(e); // \" \\ \/
+                default: sb.append(e); 
             }
         }
     }
@@ -142,9 +135,7 @@ public final class JsonLite {
         return new IllegalArgumentException(m + " (vị trí " + i + ")");
     }
 
-    // ------------------------------------------------------------ canonical
 
-    /** Sinh chuỗi JSON gọn, các key của object được sắp xếp tăng dần (đệ quy). */
     public static String canonical(Object v) {
         StringBuilder sb = new StringBuilder();
         write(v, sb);
@@ -181,11 +172,11 @@ public final class JsonLite {
         } else if (v instanceof String) {
             quote((String) v, sb);
         } else {
-            sb.append(v); // Boolean
+            sb.append(v); 
         }
     }
 
-    /** Escape giống JSON.stringify của JavaScript (Casso ký trên chuỗi này). */
+  
     private static void quote(String str, StringBuilder sb) {
         sb.append('"');
         for (int k = 0; k < str.length(); k++) {
