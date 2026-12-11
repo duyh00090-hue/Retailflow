@@ -27,11 +27,6 @@ public class PaymentController {
     @Autowired private PaymentService paymentService;
     @Autowired private InvoiceService invoiceService;
 
-    /**
-     * Endpoint Casso gọi mỗi khi tài khoản ngân hàng có giao dịch mới.
-     * Phải public (không đăng nhập) nhưng được bảo vệ bằng chữ ký / secure-token.
-     * Trả 200 để Casso hiểu là đã nhận; trả 401 nếu xác thực thất bại.
-     */
     @PostMapping("/api/casso/webhook")
     public ResponseEntity<Map<String, Object>> webhook(
             @RequestBody String rawBody,
@@ -58,7 +53,7 @@ public class PaymentController {
         return reply(HttpStatus.OK, true, "OK", results);
     }
 
-    /** Trang hóa đơn gọi định kỳ để biết khách đã thanh toán chưa (cần đăng nhập). */
+  
     @GetMapping("/invoices/{id}/payment-status")
     public Map<String, Object> paymentStatus(@PathVariable Long id) {
         Invoice invoice = invoiceService.getInvoiceById(id);
@@ -72,7 +67,7 @@ public class PaymentController {
     private static ResponseEntity<Map<String, Object>> reply(
             HttpStatus status, boolean success, String message, List<String> results) {
         Map<String, Object> m = new LinkedHashMap<>();
-        m.put("success", success);   // Casso "Strict mode" đọc trường này
+        m.put("success", success);  
         m.put("message", message);
         if (results != null) m.put("results", results);
         return ResponseEntity.status(status).body(m);
