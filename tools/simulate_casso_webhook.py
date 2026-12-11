@@ -1,20 +1,4 @@
-#!/usr/bin/env python3
-"""
-Giả lập Casso gọi webhook vào ứng dụng, để test mà KHÔNG cần chuyển tiền thật
-và không cần ngrok. Chỉ dùng thư viện chuẩn của Python 3.
 
-Ví dụ:
-  # khách chuyển đủ 50.000đ cho hóa đơn id 12 (Webhook V2, có chữ ký)
-  export CASSO_SECURE_KEY=abc123          # phải trùng với key app đang chạy
-  python tools/simulate_casso_webhook.py --invoice 12 --amount 50000
-
-  # Webhook kiểu cũ (header secure-token)
-  export CASSO_SECURE_TOKEN=xyz
-  python tools/simulate_casso_webhook.py --invoice 12 --amount 50000 --legacy
-
-  # Tự kiểm tra thuật toán ký bằng bộ test mẫu chính thức của Casso
-  python tools/simulate_casso_webhook.py --selftest
-"""
 import argparse
 import hashlib
 import hmac
@@ -87,7 +71,7 @@ def main():
             "counterAccountNumber": "", "counterAccountBankId": "", "counterAccountBankName": ""}}
         headers["X-Casso-Signature"] = sign_v2(body, os.environ.get("CASSO_SECURE_KEY", ""))
 
-    # Gửi đúng chuỗi JSON đã dùng để ký (đây là cách Casso làm)
+  
     req = urllib.request.Request(a.url, data=canonical(body).encode(), headers=headers, method="POST")
     try:
         with urllib.request.urlopen(req, timeout=10) as r:
