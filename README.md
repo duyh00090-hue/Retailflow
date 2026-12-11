@@ -7,14 +7,14 @@
 
  - Đề bài: kết nối ứng dụng với dịch vụ thanh toán online (Casso, SePay...) sao cho ứng dụng **tạo được yêu cầu thanh toán** và **được báo về khi thanh toán thành công**. Dự án chọn **Casso** để triển khai, trên nền ứng dụng quản lý bán lẻ viết bằng Java Spring Boot.
  - Tính năng đã có sẵn của ứng dụng quản lý bán lẻ:
-   - Quản lý sản phẩm, danh mục; nhập/xuất Excel (Apache POI).
+   - Quản lý sản phẩm, danh mục; nhập/xuất Excel.
    - Lập phiếu nhập kho (tự cộng tồn kho), lập hóa đơn (kiểm tra tồn kho, tự trừ kho), hủy hóa đơn (hoàn hàng về kho), in hóa đơn.
    - Dashboard: doanh thu, thuế tạm tính (1,5% doanh thu), doanh thu theo tháng, top 5 sản phẩm bán chạy, cảnh báo sắp hết hàng.
-   - Nhật ký thao tác (lọc theo người dùng, hành động, ngày), phân quyền ADMIN / STAFF.
+   - Nhật ký thao tác (lọc theo người dùng, hành động, ngày), phân quyền ADMIN/STAFF.
  - Tính năng thanh toán được bổ sung:
-   1. Mỗi hóa đơn hiển thị **mã VietQR** có sẵn số tiền và nội dung chuyển khoản `HD<id>`.
+   1. Mỗi hóa đơn hiển thị **mã VietQR** có sẵn số tiền và nội dung chuyển khoản dạng `HD<id>`.
    2. Khi khách chuyển tiền, Casso gọi **webhook** `POST /api/casso/webhook` về ứng dụng; ứng dụng xác thực chữ ký, đối chiếu nội dung với hóa đơn và cập nhật trạng thái *Đã thanh toán*.
-   3. Trang hóa đơn **tự cập nhật** (hỏi trạng thái mỗi 3 giây), không cần tải lại.
+   3. Trang hóa đơn **tự cập nhật**, không cần tải lại.
    4. Xử lý chuyển thiếu (cộng dồn), webhook gửi lặp (chống trùng), nội dung không khớp (lưu để đối soát), hóa đơn đã hủy; hóa đơn đã nhận tiền không thể hủy.
    5. Công cụ `tools/simulate_casso_webhook.py` giả lập Casso để test mà không cần chuyển tiền thật.
  - Ảnh chụp minh họa:\
@@ -23,21 +23,16 @@
 
 ## TÁC GIẢ
 
-- Tên nhóm:......
-- Thành viên trong nhóm
-  |STT|Họ tên|MSSV|
-  |--:|--|--|
-  |1|......|......|
+- Họ tên: Hoàng Bùi Phương Duy
+- MSSV: 20232078P
 
 ## MÔI TRƯỜNG HOẠT ĐỘNG
 
 - Các thành phần:
-  - **Máy trạm** (nhân viên) và **điện thoại khách hàng**: dùng trình duyệt web và ứng dụng ngân hàng.
   - **Máy chủ ứng dụng**: chạy Spring Boot (cổng 8080) gồm back-end và giao diện Thymeleaf.
   - **Máy chủ cơ sở dữ liệu**: MySQL 8 (CSDL `retail_tax`).
   - **Dịch vụ bên ngoài**: Casso (theo dõi giao dịch ngân hàng, gửi webhook), VietQR (sinh ảnh mã QR), ngân hàng.
-  - **Đường hầm HTTPS** (ngrok / Cloudflare Tunnel): chỉ cần khi chạy ở máy cá nhân để Casso gọi được vào webhook.
-- Nền tảng: Windows / Linux / macOS; JDK 17 trở lên; Maven (có sẵn Maven Wrapper); Python 3 (chỉ để chạy công cụ giả lập).
+- Nền tảng: Windows / Linux / macOS; JDK 17 trở lên; Maven; Python 3.
 - Công nghệ: Spring Boot (Web MVC, Security, Data JPA/Hibernate), Thymeleaf + HTML/CSS/JavaScript, MySQL, Apache POI.
 
 ```mermaid
