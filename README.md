@@ -19,8 +19,12 @@
    4. Xử lý chuyển thiếu (cộng dồn), webhook gửi lặp (chống trùng), nội dung không khớp (lưu để đối soát), hóa đơn đã hủy; hóa đơn đã nhận tiền không thể hủy.
    5. Công cụ `tools/simulate_casso_webhook.py` giả lập Casso để test mà không cần chuyển tiền thật.
  - Ảnh chụp minh họa:\
-   ![Hóa đơn có mã QR chờ thanh toán](docs/images/01-invoice-qr.png)
-   ![Hóa đơn sau khi thanh toán](docs/images/02-invoice-paid.png)
+   ![Hóa đơn có mã QR chờ thanh toán]\
+   <img width="580" height="760" alt="1796974353097_201062292482443429_7155425300988898850_b32b9526837051d591e8325a9892e6fc" src="https://github.com/user-attachments/assets/ab79376d-4b15-4f12-8fe7-050fc537e4c9" />
+
+   ![Hóa đơn sau khi thanh toán]\
+   <img width="570" height="461" alt="invoice02" src="https://github.com/user-attachments/assets/1bd5e99a-e976-4d93-9435-17ae50478f7d" />
+
 
 ## TÁC GIẢ
 
@@ -467,17 +471,17 @@ erDiagram
 Đã kiểm thử từ đầu đến cuối: webhook giả lập với nhiều tình huống, nút "Gọi thử" của Casso và một giao dịch chuyển khoản thật (số tiền nhỏ) qua Casso Webhook V2; hóa đơn tự chuyển sang *Đã thanh toán*.
 
  - Hóa đơn hiển thị mã VietQR và nội dung chuyển khoản, chờ thanh toán:\
-   ![Hóa đơn có mã QR](docs/images/01-invoice-qr.png)
+   ![Hóa đơn có mã QR]\
+   <img width="580" height="760" alt="invoice01" src="https://github.com/user-attachments/assets/da2ad5f1-ce75-4abc-b9b9-976c7a2bfbda" />
  - Hóa đơn tự chuyển sang **Đã thanh toán** sau khi tiền vào tài khoản:\
-   ![Hóa đơn đã thanh toán](docs/images/02-invoice-paid.png)
- - Casso gửi webhook, ứng dụng trả HTTP 200 (xem ở trang giám sát của ngrok hoặc lịch sử sự kiện của Casso):\
-   ![Webhook trả 200](docs/images/03-webhook-200.png)
+   ![Hóa đơn đã thanh toán]\
+   <img width="570" height="461" alt="invoice02" src="https://github.com/user-attachments/assets/d0531ad0-c5f8-4a03-9b8b-27f83ad7a17b" />
+ - Casso gửi webhook, ứng dụng trả HTTP 200 :\
+   ![Webhook trả 200]\
+   <img width="1677" height="911" alt="webhook200" src="https://github.com/user-attachments/assets/f8af7c1d-adef-447b-8f03-719d67fcbaca" />
  - Nhật ký thao tác ghi nhận sự kiện thanh toán từ Casso:\
-   ![Nhật ký thanh toán](docs/images/04-audit-log.png)
- - Các màn hình quản lý:\
-   ![Dashboard](docs/images/10-dashboard.png)
-   ![Sản phẩm](docs/images/11-products.png)
-   ![Nhập kho](docs/images/12-imports.png)
-   ![Hóa đơn](docs/images/13-invoices.png)
-   ![Nhật ký](docs/images/14-audit.png)
+   ![Nhật ký thanh toán]\
+  <img width="1180" height="916" alt="1796974748376_201062292482443429_7155425300988898850_f3bb8ce7648ffacc63796ad2136e1b2b" src="https://github.com/user-attachments/assets/24ba3195-094e-4348-9f41-888d6dde77c5" />
+
+
 
