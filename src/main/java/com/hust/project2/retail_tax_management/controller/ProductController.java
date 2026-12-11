@@ -40,7 +40,7 @@ public class ProductController {
     @Autowired
     private AuditLogService auditLogService;
 
-    // Danh sách sản phẩm
+
     @GetMapping("/products")
     public String listProducts(Model model) {
 
@@ -49,7 +49,7 @@ public class ProductController {
         return "product-list";
     }
 
-    // Mở form thêm
+
     @GetMapping("/products/new")
     public String showNewProductForm(Model model) {
 
@@ -61,7 +61,7 @@ public class ProductController {
         return "product-form";
     }
 
-    // Lưu sản phẩm
+
     @PostMapping("/products/save")
     public String saveProduct(
             @ModelAttribute Product product,
@@ -94,7 +94,7 @@ public class ProductController {
         return "redirect:/products";
     }
 
-    // Mở form sửa
+  
     @GetMapping("/products/edit/{id}")
     public String editProduct(
             @PathVariable Long id,
@@ -111,7 +111,7 @@ public class ProductController {
         return "product-form";
     }
 
-    // Xóa
+ 
     @GetMapping("/products/delete/{id}")
     public String deleteProduct(
             @PathVariable Long id,
@@ -140,7 +140,7 @@ public class ProductController {
         return "redirect:/products";
     }
 
-    // Tìm kiếm
+   
     @GetMapping("/products/search-page")
     public String searchProduct(
             @RequestParam String keyword,
@@ -152,7 +152,7 @@ public class ProductController {
 
         return "product-list";
     }
- // API tìm kiếm sản phẩm
+
     @GetMapping("/products/search")
     @ResponseBody
     public List<Product> searchProducts(
