@@ -113,7 +113,7 @@ public class InvoiceController {
             return "invoice-form";
         }
     }
- // Xem chi tiết hóa đơn
+
     @GetMapping("/invoices/{id}")
     public String viewInvoice(
             @PathVariable Long id,
