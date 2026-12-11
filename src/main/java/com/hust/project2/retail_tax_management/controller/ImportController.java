@@ -77,7 +77,7 @@ public class ImportController {
             @RequestParam("importPrice") java.util.List<Double> importPrices,
             Authentication authentication) {
 
-        // Lưu phiếu trước
+      
         importReceiptService.save(receipt);
 
         double total = 0;
@@ -108,7 +108,7 @@ public class ImportController {
 
             total += amount;
 
-            // Cập nhật tồn kho
+       
 
             product.setQuantity(
                     product.getQuantity() + quantities.get(i));
